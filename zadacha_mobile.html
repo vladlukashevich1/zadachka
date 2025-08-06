@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zadacha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #3366ff;
+            --accent-light: #eaf1ff;
+            --accent-dark: #0033a1;
+            --bg: #f6f8fb;
+            --modal-bg: rgba(250, 250, 255, 0.98);
+            --shadow: 0 4px 32px rgba(51,102,255,0.08), 0 2px 8px rgba(0,0,0,0.06);
+            --radius: 18px;
+        }
+        body {
+            font-family: 'Montserrat', Arial, sans-serif;
+            background: var(--bg);
+            margin: 0;
+        }
+        .header {
+            background: white;
+            padding: 22px 16px 18px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #e4e8f2;
+            box-shadow: 0 2px 10px rgba(51,102,255,0.03);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent-dark);
+        }
+        .nav {
+            display: flex;
+            gap: 12px;
+        }
+        .nav button {
+            background: var(--accent-light);
+            border: none;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 7px 18px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            color: var(--accent-dark);
+            transition: background 0.2s, color 0.2s;
+        }
+        .nav button.active, .nav button:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+        .content {
+            padding: 28px 10px;
+            max-width: 610px;
+            margin: 0 auto;
+        }
+        .task, .profile-card, .withdraw-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 22px 20px 18px 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: box-shadow 0.24s, transform 0.18s;
+        }
+        .task:not(.done):hover {
+            box-shadow: 0 8px 38px rgba(51,102,255,0.13);
+            transform: translateY(-2px) scale(1.018);
+        }
+        .task.done {
+            background: #eafbe9;
+            opacity: 0.75;
+        }
+        .task .done-label {
+            position: absolute;
+            right: 22px;
+            top: 18px;
+            color: #16a02c;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .task-title {
+            font-weight: 700;
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 18px;
+            color: var(--accent-dark);
+        }
+        .task-desc {
+            margin-bottom: 15px;
+            color: #373b45;
+            font-size: 15px;
+            font-weight: 400;
+        }
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .task-footer span {
+            font-size: 14px;
+            color: #626a88;
+            font-weight: 500;
+        }
+        .start-btn, .withdraw-btn, .back-btn {
+            background: var(--accent);
+            color: #fff;
+            padding: 9px 22px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 2px 12px rgba(51,102,255,0.07);
+            transition: transform 0.12s, background 0.24s;
+        }
+        .start-btn:disabled {
+            background: #b2badb;
+            color: #e6eaff;
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        .start-btn:hover:enabled, .withdraw-btn:hover, .back-btn:hover {
+            background: var(--accent-dark);
+        }
+        .start-btn:active:enabled, .withdraw-btn:active, .back-btn:active {
+            transform: scale(0.97);
+        }
+        .profile-card h2 {
+            font-size: 22px;
+            margin-top: 0;
+        }
+        .profile-info {
+            font-size: 18px;
+            margin: 12px 0 0 0;
+            color: #222;
+        }
+        #level {
+            font-size: 20px;
+            margin: 10px 0 0 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 1;
+            font-weight: 600;
+            transition: opacity 0.7s;
+        }
+        #level.fadein {
+            opacity: 1;
+            animation: fadeinLevel 1s;
+        }
+        @keyframes fadeinLevel {
+            0% { opacity: 0.2; transform: scale(0.92); }
+            80% { opacity: 1; transform: scale(1.06); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        #level-emoji {
+            font-size: 30px;
+            line-height: 1;
+        }
+        .withdraw-option {
+            display: block;
+            background: #f2f7fe;
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-dark);
+            border: 1.5px solid #e5ecff;
+            transition: background-color 0.2s, border 0.2s;
+        }
+        .withdraw-option:hover {
+            background: var(--accent-light);
+            border: 1.5px solid var(--accent);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(41,51,95,0.20);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--modal-bg);
+            padding: 32px 28px 22px 28px;
+            border-radius: 22px;
+            width: 96vw;
+            max-width: 410px;
+            box-shadow: 0 12px 38px rgba(51,102,255,0.10);
+            border: 1.5px solid #e3e9f7;
+        }
+        .modal-content h2 {
+            margin-top: 0;
+            font-size: 21px;
+            color: var(--accent-dark);
+        }
+        .modal-content input[type="url"],
+        .modal-content input[type="file"],
+        .modal-content input[type="text"] {
+            width: 100%;
+            padding: 13px;
+            font-size: 15px;
+            margin-top: 16px;
+            margin-bottom: 18px;
+            border: 1.5px solid #b6c1ee;
+            border-radius: 11px;
+            outline: none;
+            background: #f8faff;
+            font-family: inherit;
+            font-weight: 500;
+        }
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 13px;
+        }
+        .notify {
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent-dark);
+            color: #fff;
+            padding: 16px 34px;
+            border-radius: 18px;
+            font-size: 17px;
+            font-weight: 600;
+            z-index: 2000;
+            box-shadow: 0 8px 20px rgba(51,102,255,0.14);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        .notify.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .hidden { display: none; }
+
+        /* 📱 Адаптация для телефона */
+        @media (max-width: 600px) {
+            .content {
+                padding: 7px 2vw;
+                max-width: 100vw;
+            }
+            .task, .profile-card, .withdraw-card {
+                padding: 13px 4px 10px 7px;
+                margin-bottom: 10px;
+                border-radius: 13px;
+            }
+            .header {
+                padding: 10px 6px 7px 6px;
+            }
+            .header h1 {
+                font-size: 16px;
+            }
+            .nav button {
+                padding: 7px 7px;
+                font-size: 13px;
+            }
+            .task-title {
+                font-size: 15px;
+            }
+            .task-desc {
+                font-size: 13px;
+                margin-bottom: 8px;
+            }
+            .start-btn, .withdraw-btn, .back-btn {
+                font-size: 13px;
+                padding: 8px 10px;
+                border-radius: 11px;
+            }
+            .modal-content {
+                padding: 10px 2vw 12px 2vw;
+                max-width: 98vw;
+                border-radius: 14px;
+            }
+            .modal-content h2 {
+                font-size: 16px;
+            }
+            .modal-content input[type="url"],
+            .modal-content input[type="file"],
+            .modal-content input[type="text"] {
+                font-size: 13px;
+                padding: 10px;
+                margin-top: 8px;
+                margin-bottom: 12px;
+                border-radius: 7px;
+            }
+            .withdraw-option {
+                font-size: 14px;
+                padding: 10px 0;
+                border-radius: 8px;
+            }
+            #level {
+                font-size: 14px;
+                gap: 8px;
+            }
+            #level-emoji {
+                font-size: 18px;
+            }
+            .profile-card h2 {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Zadacha</h1>
+        <div class="nav">
+            <button class="tab-btn active" data-tab="tasks">Задания</button>
+            <button class="tab-btn" data-tab="profile">Личный кабинет</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <div id="tasks-section">
+            <div class="task" id="task1">
+                <div class="task-title">🔍 Задание 1</div>
+                <div class="task-desc">Найди официальный сайт компании «КосмоТех»</div>
+                <div class="task-footer">
+                    <span>10 мин • 100 ₽</span>
+                    <button class="start-btn" id="start-task1">Начать →</button>
+                </div>
+            </div>
+            <div class="task" id="task2">
+                <div class="task-title">📷 Задание 2</div>
+                <div class="task-desc">Загрузи фото с улицы с погодой сегодня</div>
+                <div class="task-footer">
+                    <span>5 мин • 150 ₽</span>
+                    <button class="start-btn" id="start-task2">Начать →</button>
+                </div>
+            </div>
+            <div class="task" id="task3">
+                <div class="task-title">🧹 Задание 3</div>
+                <div class="task-desc">Очисти с облачного диска повторяющиеся фото (200 файлов)</div>
+                <div class="task-footer">
+                    <span>7 мин • 700 ₽</span>
+                    <button class="start-btn" id="start-task3">Начать →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="profile-section" class="hidden">
+            <div class="profile-card">
+                <h2>👤 Привет, Александр</h2>
+                <p id="level"><span id="level-emoji">🥉</span> <span id="level-text">Уровень: Новичок</span></p>
+                <p class="profile-info">Баланс: <strong id="balance-value">0 ₽</strong></p>
+                <p class="profile-info">Выполнено заданий: <strong id="done-value">0</strong></p>
+                <button class="withdraw-btn" id="go-withdraw">Вывести средства</button>
+            </div>
+        </div>
+
+        <div id="withdraw-section" class="hidden">
+            <div class="withdraw-card">
+                <h2>Выберите способ вывода</h2>
+                <div class="withdraw-option">💳 Вывести на карту</div>
+                <div class="withdraw-option">🎁 Подарочная карта Wildberries</div>
+                <div class="withdraw-option">🎮 Баланс Steam</div>
+                <button class="back-btn" id="back-profile">← Назад</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-task1" class="modal">
+        <div class="modal-content">
+            <h2>🔍 Задание 1</h2>
+            <p>Найдите официальный сайт компании <strong>«КосмоТех»</strong> и вставьте ссылку ниже:</p>
+            <input type="url" id="task1-url" placeholder="https://example.com" required>
+            <div class="modal-buttons">
+                <button class="start-btn" id="submit-task1">Отправить</button>
+                <button class="back-btn" id="close-modal-task1">Отмена</button>
+            </div>
+        </div>
+    </div>
+    <div id="modal-task2" class="modal">
+        <div class="modal-content">
+            <h2>📷 Задание 2</h2>
+            <p>Загрузите фотографию улицы с погодой сегодня:</p>
+            <input type="file" id="task2-photo" accept="image/*" required>
+            <div class="modal-buttons">
+                <button class="start-btn" id="submit-task2">Отправить</button>
+                <button class="back-btn" id="close-modal-task2">Отмена</button>
+            </div>
+        </div>
+    </div>
+    <div id="modal-task3" class="modal">
+        <div class="modal-content">
+            <h2>🧹 Задание 3</h2>
+            <p>Подтвердите, что вы очистили с облачного диска повторяющиеся фото (200 файлов):</p>
+            <input type="text" id="task3-confirm" placeholder="Например: Готово" required>
+            <div class="modal-buttons">
+                <button class="start-btn" id="submit-task3">Отправить</button>
+                <button class="back-btn" id="close-modal-task3">Отмена</button>
+            </div>
+        </div>
+    </div>
+    <div id="notify" class="notify"></div>
+
+    <script>
+        let balance = 0;
+        let doneTasks = 0;
+        const taskPays = [100, 150, 700];
+        let tasksDone = [false, false, false];
+
+        function updateProfile() {
+            document.getElementById("balance-value").textContent = balance + " ₽";
+            document.getElementById("done-value").textContent = doneTasks;
+        }
+        function updateLevel() {
+            let lvl = '';
+            let emoji = '';
+            if (doneTasks >= 9) { lvl = 'Мастер'; emoji = '🏆'; }
+            else if (doneTasks >= 6) { lvl = 'Эксперт'; emoji = '🥇'; }
+            else if (doneTasks >= 3) { lvl = 'Продвинутый'; emoji = '🥈'; }
+            else { lvl = 'Новичок'; emoji = '🥉'; }
+            document.getElementById('level-emoji').textContent = emoji;
+            document.getElementById('level-text').textContent = 'Уровень: ' + lvl;
+            let el = document.getElementById('level');
+            el.classList.remove('fadein');
+            void el.offsetWidth;
+            el.classList.add('fadein');
+        }
+        function setTaskDone(idx) {
+            tasksDone[idx] = true;
+            const taskCard = document.getElementById("task" + (idx+1));
+            taskCard.classList.add("done");
+            if (!taskCard.querySelector('.done-label')) {
+                const label = document.createElement('div');
+                label.className = 'done-label';
+                label.innerText = 'Выполнено!';
+                taskCard.appendChild(label);
+            }
+            document.getElementById("start-task" + (idx+1)).disabled = true;
+        }
+        function showNotify(message) {
+            const notify = document.getElementById("notify");
+            notify.textContent = message;
+            notify.classList.add("show");
+            setTimeout(() => {notify.classList.remove("show");}, 2500);
+        }
+        function checkBonus() {
+            if (doneTasks > 0 && doneTasks % 3 === 0) {
+                balance += 50;
+                updateProfile();
+                showNotify("Бонус! За каждые 3 задания +50 ₽ к балансу");
+            }
+        }
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tasksSection = document.getElementById("tasks-section");
+        const profileSection = document.getElementById("profile-section");
+        const withdrawSection = document.getElementById("withdraw-section");
+        const goWithdraw = document.getElementById("go-withdraw");
+        const backProfile = document.getElementById("back-profile");
+        tabButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                tabButtons.forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+                tasksSection.classList.add("hidden");
+                profileSection.classList.add("hidden");
+                withdrawSection.classList.add("hidden");
+                if (button.dataset.tab === "tasks") tasksSection.classList.remove("hidden");
+                else profileSection.classList.remove("hidden");
+            });
+        });
+        goWithdraw && goWithdraw.addEventListener("click", () => {
+            profileSection.classList.add("hidden");
+            withdrawSection.classList.remove("hidden");
+        });
+        backProfile && backProfile.addEventListener("click", () => {
+            withdrawSection.classList.add("hidden");
+            profileSection.classList.remove("hidden");
+        });
+        document.getElementById("start-task1").addEventListener("click", () => {
+            if (tasksDone[0]) return;
+            document.getElementById("modal-task1").classList.add("show");
+        });
+        document.getElementById("close-modal-task1").addEventListener("click", () => {
+            document.getElementById("modal-task1").classList.remove("show");
+        });
+        document.getElementById("submit-task1").addEventListener("click", () => {
+            if (tasksDone[0]) return;
+            const url = document.getElementById("task1-url").value.trim();
+            if (url === "" || !url.startsWith("http")) {
+                showNotify("Пожалуйста, введите корректную ссылку на сайт.");
+                return;
+            }
+            balance += taskPays[0];
+            doneTasks += 1;
+            updateProfile();
+            updateLevel();
+            showNotify("Задание выполнено! На ваш баланс зачислено 100 ₽");
+            checkBonus();
+            document.getElementById("modal-task1").classList.remove("show");
+            document.getElementById("task1-url").value = "";
+            setTaskDone(0);
+        });
+        document.getElementById("start-task2").addEventListener("click", () => {
+            if (tasksDone[1]) return;
+            document.getElementById("modal-task2").classList.add("show");
+        });
+        document.getElementById("close-modal-task2").addEventListener("click", () => {
+            document.getElementById("modal-task2").classList.remove("show");
+            document.getElementById("task2-photo").value = "";
+        });
+        document.getElementById("submit-task2").addEventListener("click", () => {
+            if (tasksDone[1]) return;
+            const fileInput = document.getElementById("task2-photo");
+            if (fileInput.files.length === 0) {
+                showNotify("Пожалуйста, выберите фотографию.");
+                return;
+            }
+            balance += taskPays[1];
+            doneTasks += 1;
+            updateProfile();
+            updateLevel();
+            showNotify("Задание выполнено! На ваш баланс зачислено 150 ₽");
+            checkBonus();
+            document.getElementById("modal-task2").classList.remove("show");
+            fileInput.value = "";
+            setTaskDone(1);
+        });
+        document.getElementById("start-task3").addEventListener("click", () => {
+            if (tasksDone[2]) return;
+            document.getElementById("modal-task3").classList.add("show");
+        });
+        document.getElementById("close-modal-task3").addEventListener("click", () => {
+            document.getElementById("modal-task3").classList.remove("show");
+            document.getElementById("task3-confirm").value = "";
+        });
+        document.getElementById("submit-task3").addEventListener("click", () => {
+            if (tasksDone[2]) return;
+            const confirmInput = document.getElementById("task3-confirm").value.trim();
+            if (confirmInput.length < 2) {
+                showNotify("Пожалуйста, напишите подтверждение.");
+                return;
+            }
+            balance += taskPays[2];
+            doneTasks += 1;
+            updateProfile();
+            updateLevel();
+            showNotify("Задание выполнено! На ваш баланс зачислено 700 ₽");
+            checkBonus();
+            document.getElementById("modal-task3").classList.remove("show");
+            document.getElementById("task3-confirm").value = "";
+            setTaskDone(2);
+        });
+        updateProfile();
+        updateLevel();
+    </script>
+</body>
+</html>
